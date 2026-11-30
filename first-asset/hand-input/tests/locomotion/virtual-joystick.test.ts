@@ -10,7 +10,7 @@ import { placeJointAt, placePinchAt } from '../hand-utils';
 
 const anchor: JoystickAnchor = { center: { x: 0, y: 1, z: -0.4 }, right: { x: 1, y: 0, z: 0 }, forward: { x: 0, y: 0, z: -1 } };
 const hold = config.timing.startHoldMs;
-const off = (dx: number, dz: number) => ({ x: anchor.center.x + dx, y: anchor.center.y, z: anchor.center.z + dz });
+const off = (dx: number, dz: number, dy = 0) => ({ x: anchor.center.x + dx, y: anchor.center.y + dy, z: anchor.center.z + dz });
 
 function setup() {
   const tracker = new GestureTracker();
@@ -26,14 +26,14 @@ function setup() {
 }
 
 describe('VirtualJoystick', () => {
-  it('pinch on the handle grabs it; dragging forward walks forward', () => {
+  it('pinch on the handle grabs it; dragging up walks forward', () => {
     const { js, step } = setup();
     step(placePinchAt(fakeHand({ pinch: true, time: 0 }), anchor.center));
     const grabbed = step(placePinchAt(fakeHand({ pinch: true, time: hold }), anchor.center));
     expect(grabbed.phase).toBe('active');
     expect(js.isEngaged('right')).toBe(true);
 
-    const s = step(placePinchAt(fakeHand({ pinch: true, time: hold + 16 }), off(0, -locomotionConfig.joystick.maxDisplacement)));
+    const s = step(placePinchAt(fakeHand({ pinch: true, time: hold + 16 }), off(0, 0, locomotionConfig.joystick.maxDisplacement)));
     expect(s.move.y).toBeCloseTo(1);
     expect(s.direction).toBe('up');
   });

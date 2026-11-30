@@ -24,7 +24,7 @@ import { HandGrab, type Grabbable } from '../features/grab';
 import { HandTeleport } from '../features/teleport';
 import { WristMenu } from '../features/wrist-menu';
 import { QUICK_SPOTS, WristMenuPanel, type QuickSpotId, type WristMenuPanelState } from '../features/wrist-menu-panel';
-import { anchorFromHead, shouldReanchor } from '../locomotion/joystick-anchor';
+import { anchorFromHead } from '../locomotion/joystick-anchor';
 import { locomotionConfig } from '../locomotion/locomotion-config';
 import { IDENTITY_POSE, moveBy, snapTurn, teleportHeadTo, type PlayerPose } from '../locomotion/player-pose';
 import { VirtualJoystick } from '../locomotion/virtual-joystick';
@@ -228,8 +228,7 @@ renderer.setAnimationLoop((time, frame) => {
     // Joystick: keep it near the body, read it, walk.
     head = refSpace ? readHeadPose(frame, refSpace) : null;
     if (head) {
-      const desired = anchorFromHead(head.position, head.forward);
-      if (shouldReanchor(joystick.getAnchor(), desired)) joystick.setAnchor(desired);
+      joystick.setAnchor(anchorFromHead(head.position, head.forward));
     }
     const js = joystick.update(hands, tracker, events, time);
     const a = joystick.getAnchor();

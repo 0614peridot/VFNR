@@ -23,8 +23,8 @@ export const locomotionConfig = {
     /** Ignore tiny displacements (fraction of maxDisplacement). */
     deadzone: 0.15,
     /** Left / right turn arrows: distance from the handle centre, and their touch radius. */
-    arrowOffset: 0.09,
-    arrowRadius: 0.03,
+    arrowOffset: 0.055,
+    arrowRadius: 0.035,
     /** UI keeps the arrow highlighted this long after a turn. */
     arrowHighlightMs: 300,
   },

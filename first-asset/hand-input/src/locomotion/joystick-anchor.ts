@@ -1,11 +1,11 @@
 /**
  * Where the virtual joystick floats.
  *
- * Role:   Compute a body-relative anchor (lower-left of the view, within reach) and decide when to
- *         move it. It follows lazily so it does not swim with every head movement, and it never
- *         moves while the user is holding it.
+ * Role:   Compute a body-relative anchor (lower-left of the view, within reach). Consumers can
+ *         update it every frame so a viewer-facing panel follows the headset; VirtualJoystick
+ *         keeps the current anchor fixed while the user is holding it.
  * Input:  head world position + head forward (any length; flattened here).
- * Output: JoystickAnchor { center, right, forward } — a horizontal frame the joystick lives in.
+ * Output: JoystickAnchor { center, right, forward } — horizontal view axes used to place the panel.
  * Porting: Pure. Tune the offsets in locomotion-config.ts.
  */
 import type { Vec3 } from '../core/types';

@@ -13,7 +13,7 @@
  */
 import type { GestureTracker } from '../core/gesture-events';
 import type { GestureEvent, HandFrame, Handedness, Vec3 } from '../core/types';
-import { distance, dot, sub } from '../core/vec';
+import { distance, dot, sub, UP } from '../core/vec';
 import type { JoystickAnchor } from './joystick-anchor';
 import { locomotionConfig } from './locomotion-config';
 
@@ -99,7 +99,9 @@ export class VirtualJoystick {
     if (this.holder) {
       const p = pinchPoint(hands[this.holder]!) ?? a.center;
       const d = sub(p, a.center);
-      const move = toMove(dot(d, a.right) / cfg.maxDisplacement, dot(d, a.forward) / cfg.maxDisplacement);
+      // The Figma control is a user-facing vertical panel: horizontal drag strafes,
+      // vertical drag drives forward/back in the world.
+      const move = toMove(dot(d, a.right) / cfg.maxDisplacement, dot(d, UP) / cfg.maxDisplacement);
       this.state = { phase: 'active', direction: directionOf(move), hand: this.holder, move, handle: p };
       return this.state;
     }

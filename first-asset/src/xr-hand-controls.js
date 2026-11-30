@@ -5,7 +5,7 @@ import { GestureTracker } from '../hand-input/src/core/gesture-events.ts';
 import { HandTeleport } from '../hand-input/src/features/teleport.ts';
 import { WristMenu } from '../hand-input/src/features/wrist-menu.ts';
 import { WristMenuPanel } from '../hand-input/src/features/wrist-menu-panel.ts';
-import { anchorFromHead, shouldReanchor } from '../hand-input/src/locomotion/joystick-anchor.ts';
+import { anchorFromHead } from '../hand-input/src/locomotion/joystick-anchor.ts';
 import { locomotionConfig } from '../hand-input/src/locomotion/locomotion-config.ts';
 import { moveBy, snapTurn, teleportAndFace } from '../hand-input/src/locomotion/player-pose.ts';
 import { VirtualJoystick } from '../hand-input/src/locomotion/virtual-joystick.ts';
@@ -177,8 +177,9 @@ export function createXRHandControls({ renderer, scene, camera, meshes, getSpots
 
     head = readHeadPose(frame, refSpace);
     if (head) {
-      const desired = anchorFromHead(head.position, head.forward);
-      if (shouldReanchor(joystick.getAnchor(), desired)) joystick.setAnchor(desired);
+      // Keep the panel locked to the viewer instead of waiting for a large head turn.
+      // VirtualJoystick ignores anchor changes while the handle is held.
+      joystick.setAnchor(anchorFromHead(head.position, head.forward));
     }
     const joystickState = joystick.update(hands, tracker, events, time);
     const anchor = joystick.getAnchor();

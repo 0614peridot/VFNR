@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="54.0157" height="109.565" viewBox="0 0 54.0157 109.565" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="arrow">
+<path id="right" d="M32.3206 109.146C60.9727 78.586 60.9718 30.9343 32.3197 0.374732L3.72128e-06 32.6944C10.8775 45.3632 10.8775 64.1562 1.3506e-09 76.8249L32.3206 109.146Z" fill="#191919" fill-opacity="0.5"/>
+<path id="chevron" opacity="0.5" d="M25.5344 44.3478L35.9692 54.7826L25.5344 65.2174" stroke-width="2.6087" stroke-linecap="round" stroke="white"/>
+</g>
+</svg>
