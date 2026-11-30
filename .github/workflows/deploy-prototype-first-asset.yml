@@ -26,6 +26,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             first-asset/package-lock.json
+            first-asset/hand-input/package-lock.json
       - name: Build the existing root prototype
         run: |
           npm ci
@@ -34,7 +35,14 @@ jobs:
         working-directory: first-asset
         run: |
           npm ci
+          npm run design-system:build
           npm run build
+      - name: Test the hand input and locomotion modules
+        working-directory: first-asset/hand-input
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
       - name: Assemble the combined Pages artifact
         run: |
           mkdir pages-artifact

@@ -5,6 +5,8 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import data from './iron-wire-data.json';
 import { HALF_LIVES, simulationHours, activityLevels, nextStage } from './iron-wire-simulation.js';
+import { createXRHandControls } from './xr-hand-controls.js';
+import '../design-system/build/tokens.css';
 
 const $ = id => document.getElementById(id);
 const scene = new THREE.Scene();
@@ -40,6 +42,17 @@ const corePoint=new THREE.Vector3(5.49371,2.10146,24.36051);
 const pathNodes=[], coolingNodes=[];
 let handController=null, walker=null, doors=null;
 const graphRows=[];
+const xrHands=createXRHandControls({
+  renderer,scene,camera,meshes,
+  getSpots:()=>({
+    lobby:{x:start.x,y:start.y-1.65,z:start.z},
+    bridge:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7},
+    core:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7},
+    cooling:{x:coolingPoint.x,y:bridgePoint.y,z:coolingPoint.z-.8},
+  }),
+  isSuppressed:()=>opened,
+  onStatus:text=>{notice=text;},
+});
 function currentPosition(){return renderer.xr.isPresenting ? renderer.xr.getCamera().getWorldPosition(new THREE.Vector3()) : camera.position.clone();}
 function place(position, lookAt) {
   if(renderer.xr.isPresenting){
@@ -219,9 +232,10 @@ addEventListener('resize',()=>{
 });
 renderer.xr.addEventListener('sessionstart',()=>{
   xrStart=camera.position.clone();controls.unlock();$('enter').hidden=true;$('quiz').hidden=true;
-  rig.position.copy(xrStart).y-=1.65;camera.position.set(0,0,0);camera.quaternion.identity();
+  rig.position.set(0,0,0);rig.rotation.set(0,0,0);camera.position.set(0,0,0);camera.quaternion.identity();
+  xrHands.start({x:xrStart.x,y:xrStart.y-1.65,z:xrStart.z});
 });
-renderer.xr.addEventListener('sessionend',()=>{if(xrStart)place(xrStart,samplePoint);$('enter').hidden=false;});
+renderer.xr.addEventListener('sessionend',()=>{xrHands.stop();if(xrStart)place(xrStart,samplePoint);$('enter').hidden=false;});
 
 const loader=new GLTFLoader();
 loader.load(new URL('./models/vfnr-room.glb',document.baseURI).href,gltf=>{
@@ -268,7 +282,7 @@ loader.load(new URL('./models/vfnr-room.glb',document.baseURI).href,gltf=>{
     $('load').textContent='Room and original paddle loaded. Enter scene, then press E to begin the Iron Wire activity.';
   },undefined,error=>{console.error(error);$('load').textContent='Paddle load failed. Copy public/models/sample-paddle.glb from the update, then refresh.';});
   $('load').textContent='Environment loaded. Loading original paddle…';
-  document.querySelector('#vr').append(VRButton.createButton(renderer));
+  document.querySelector('#vr').append(VRButton.createButton(renderer,{optionalFeatures:['hand-tracking']}));
 },progress=>{
   if(progress.total)$('load').textContent='Loading environment: '+Math.round(progress.loaded/progress.total*100)+'%';
 },error=>{
@@ -286,9 +300,10 @@ function move(delta) {
   walker?.move(movement);
 }
 let last=performance.now();
-renderer.setAnimationLoop(now=>{
+renderer.setAnimationLoop((now,frame)=>{
   const elapsed=Math.max(0,(now-last)/1000),delta=Math.min(elapsed,.04);last=now;
   if(loaded&&!opened&&!renderer.xr.isPresenting&&controls.isLocked)move(delta);
+  if(renderer.xr.isPresenting)xrHands.update(now,frame);
   doors?.update(delta);
   graphTick(elapsed);
   if(loaded){
@@ -297,7 +312,7 @@ renderer.setAnimationLoop(now=>{
       paddle.position.copy(camera.position).addScaledVector(direction,1.2);paddle.position.y-=.75;
     }
     $('hud').textContent=renderer.xr.isPresenting?'Headset environment preview — complete activity is currently available on desktop':
-      (doors?.aimed(camera)?'E: open / close door':message())+'\nWASD: move · Mouse: look · E/Space: interact · 1: table · 2: bridge · 3: core · 4: cooling · Esc: menu';
+      (doors?.aimed(camera)?'E: open / close door':message());
     $('task').textContent=notice||message();
   }
   renderer.render(scene,camera);

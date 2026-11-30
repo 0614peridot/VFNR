@@ -1,0 +1,27 @@
+{
+  "name": "hand-input",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference implementation of hand-tracking gestures (point, pinch, palm-up) for VFNR locomotion and wrist menu. Meant to be read and re-implemented, not imported as a library.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "@types/webxr": "0.5.24",
+    "@vitejs/plugin-basic-ssl": "2.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  }
+}
