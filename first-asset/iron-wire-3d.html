@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iron Wire · 3D interaction prototype</title>
+  <style>
+    :root { color-scheme: dark; font: 100%/1.5 system-ui, sans-serif; background: #101a26; color: #f0f5fa; }
+    body { margin: 0; }
+    main { max-width: 70rem; margin: auto; padding: 1.25rem clamp(.85rem, 4vw, 2rem); }
+    h1 { margin: .2rem 0 .6rem; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.15; }
+    p { margin: .45rem 0; }
+    .tag { font-size: .85rem; font-weight: 700; color: #94d6ff; text-transform: uppercase; letter-spacing: .06em; }
+    #asset { color: #c3d2df; }
+    #step { margin: .9rem 0; padding: .65rem .9rem; background: #20354a; border-left: 4px solid #6ed3ff; font-weight: 650; }
+    #viewport { height: clamp(19rem, 54vh, 42rem); overflow: hidden; border: 1px solid #536b82; border-radius: .5rem; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .85rem 0; }
+    button, a { color: #d8efff; font: inherit; }
+    button { padding: .5rem .8rem; border: 1px solid #88a7bf; border-radius: .35rem; background: #1d3246; }
+    #VRButton { position: static !important; width: auto !important; margin: 0 !important; padding: .55rem .8rem !important; }
+    button:disabled { opacity: .55; }
+    :focus-visible { outline: 3px solid #ffdb86; outline-offset: 3px; }
+    small { color: #c3d2df; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="tag">VFNR · Iron Wire prototype</div>
+  <h1>Bring the sample to the bridge</h1>
+  <p id="asset" role="status">Loading the sample model…</p>
+  <p id="step" role="status">Waiting for the model.</p>
+  <div id="viewport" role="group" tabindex="0" aria-label="3D scene. Space picks up or places the sample. Arrow keys move the sample while held."></div>
+  <div class="actions" id="actions">
+    <button id="reset" type="button" disabled>Reset demo</button>
+    <a href="./iron-wire.html">Open the desktop walkthrough</a>
+  </div>
+  <p><strong>Mouse:</strong> Click the model to pick it up, move it over the ring, and click again to place it.</p>
+  <p><strong>Keyboard:</strong> Focus the scene, use Space to pick up or place, and use the arrow keys to move.</p>
+  <p><strong>Quest:</strong> Point at the model and pull the trigger, aim at the ring, then pull the trigger again.</p>
+  <small>The ring stands in for the bridge drop-off area. This demo ends at placement; the reactor and charts are outside this demo.</small>
+</main>
+<script type="module" src="./src/iron-wire-3d.js"></script>
+</body>
+</html>

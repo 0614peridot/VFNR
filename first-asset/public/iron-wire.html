@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Wire Experiment | VFNR</title>
+<style>
+  :root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #17273c; background: #f0f4f7; }
+  body { margin: 0; padding: clamp(1rem, 5vw, 4rem) 1rem; }
+  main { box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); background: #fff; border: 1px solid #c6d2dd; border-radius: 1rem; }
+  h1, h2 { line-height: 1.15; }
+  h1 { margin: .4rem 0 1rem; }
+  h2 { font-size: 1.45rem; }
+  .eyebrow { color: #344d68; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  fieldset { padding: 0; border: 0; margin: 0 0 1rem; }
+  legend { padding: 0 0 .5rem; font-weight: 650; }
+  label { display: block; padding: .55rem .7rem; border: 1px solid #c6d2dd; border-radius: .45rem; margin: .4rem 0; cursor: pointer; }
+  input { margin-right: .5rem; accent-color: #194c83; }
+  button { padding: .65rem 1rem; border: 1px solid #194c83; border-radius: .45rem; background: #194c83; color: white; cursor: pointer; font: inherit; font-weight: 650; }
+  button.secondary { background: white; color: #194c83; margin-top: 1rem; }
+  :focus-visible { outline: 3px solid #b45400; outline-offset: 3px; }
+  #feedback:not(:empty), #location:not(:empty) { padding: .75rem; background: #eef4fa; border-left: .25rem solid #194c83; }
+  #progress { color: #344d68; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Virtual Ford Nuclear Reactor · Desktop walkthrough</div>
+  <h1>Iron Wire Experiment</h1>
+  <p id="progress"></p>
+  <section aria-labelledby="title">
+    <h2 id="title" tabindex="-1"></h2>
+    <p id="description"></p>
+    <p id="location"></p>
+    <form id="quiz" hidden>
+      <fieldset id="choices"><legend id="prompt"></legend><div id="options"></div></fieldset>
+      <button id="check" type="submit">Check answer</button>
+    </form>
+    <p id="feedback" role="status" tabindex="-1"></p>
+    <button id="advance" type="button">Continue</button>
+  </section>
+  <button id="restart" class="secondary" type="button" hidden>Restart walkthrough</button>
+</main>
+
+<script type="application/json" id="experiment-data">
+{
+  "questions": {
+    "1": {
+      "prompt": "Pick the activation material",
+      "options": [
+        {
+          "id": 1,
+          "label": "Iron (Fe)",
+          "hint": "Correct! When iron activates it produces Fe-59 with a 45 day half-life. Fe-59 radioactive decay emits a 1095 keV gamma. Activation of iron also produces Mn-54 with a 303 day half-life that emits an 835 keV gamma."
+        },
+        {
+          "id": 2,
+          "label": "Zirconium (Zr)",
+          "hint": "Hmm… are you sure about this? Reactor designers typically use Zr as a cladding because neutrons do not really interact with Zr."
+        },
+        {
+          "id": 3,
+          "label": "Cadmium (Cd)",
+          "hint": "This will certainly absorb a lot of neutrons and activate to Cd-115. Cd-115 has a pretty short half-life though. Therefore, it might be the safest thing we could measure. Furthermore, it emits a mess of gammas. Most likely it would be too much trouble to analyze this. Maybe we can find something easier? "
+        },
+        {
+          "id": 4,
+          "label": "Lead (Pb)",
+          "hint": "Does lead have a strong interaction with neutrons? Let us look at some cross sections: (Cross-section chart unavailable in this preview.)"
+        }
+      ],
+      "correct": 1
+    },
+    "2": {
+      "prompt": "Pick thickness of the wire",
+      "options": [
+        {
+          "id": 1,
+          "label": "5.0mm",
+          "hint": "Wow, that is pretty thick. Do you remember how much space is between the fuel plates? Would that fit?"
+        },
+        {
+          "id": 2,
+          "label": "1.0mm",
+          "hint": "This might work, but remember we need to add a cover, and tape it to a slat, then insert this between the fuel plates. It could work but might be kind of a tight squeeze. Perhaps there is a better choice"
+        },
+        {
+          "id": 3,
+          "label": "0.5mm",
+          "hint": "Correct! This should let us produce enough activity with a reasonable irradiation time and make sure everything fits between the fuel plates."
+        },
+        {
+          "id": 4,
+          "label": "0.1mm",
+          "hint": "Not quite. Are you sure that this is a sufficient thickness to induce detectable activity in a reasonable irradiation time? Also did you know that this approximately the thickness of thick human hair?"
+        }
+      ],
+      "correct": 3
+    },
+    "3": {
+      "prompt": "Pick length of sample",
+      "options": [
+        {
+          "id": 1,
+          "label": "12 inches",
+          "hint": "Hmm… are you sure? Recall we are interested flux profile over the whole axial length of the core. Do you remember how tall the core is?"
+        },
+        {
+          "id": 2,
+          "label": "18 inches",
+          "hint": "This would give us a nice picture of the center of the core. But we are also interested in flux near the top and bottom. How tall was the FNR core again?"
+        },
+        {
+          "id": 3,
+          "label": "24 inches",
+          "hint": "Correct! This length should be sufficient for us to measure the flux profile for the entire axial length of the core. "
+        }
+      ],
+      "correct": 3
+    },
+    "4": {
+      "prompt": "Pick cover material",
+      "options": [
+        {
+          "id": 1,
+          "label": "Aluminium (Al)",
+          "hint": "Let us look at the cross section… Hmm… looks pretty small. Would adding this as a cover significantly impact the neutrons?"
+        },
+        {
+          "id": 2,
+          "label": "Cadmium (Cd)",
+          "hint": "Correct! Excellent insight. Cd is a great thermal neutron absorber. By taking two measurements with and without a Cd cover you will be able to deduce some details about the spectral properties of the neutron flux. Cd has the closest thing you will find to a step function outside of a resonance."
+        },
+        {
+          "id": 3,
+          "label": "Tungsten (W)",
+          "hint": "Tungsten looks like a pretty good absorber, but does it have any features in energy that would make it advantageous for our data analysis to learn about the flux spectrum?"
+        },
+        {
+          "id": 4,
+          "label": "Boron carbide (B4C)",
+          "hint": "Boron is a common neutron absorber. It is also practically a 1/v absorber. What type of material is it though? Is it something we could use and form into a cover over our wire? Is the cross section high enough that we could accommodate a sufficiently thick cover? (Cross-section chart unavailable in this preview.)"
+        }
+      ],
+      "correct": 2
+    },
+    "5": {
+      "prompt": "Pick cover material thickness",
+      "options": [
+        {
+          "id": 1,
+          "label": "5.0mm",
+          "hint": "Did you forget already? This is probably too big to fit between the fuel plates."
+        },
+        {
+          "id": 2,
+          "label": "1.0mm",
+          "hint": "This would fit, but if we had this much shielding over our wire sample, would we be able to get sufficient activation with a reasonable irradiation time?"
+        },
+        {
+          "id": 3,
+          "label": "0.5mm",
+          "hint": "Correct! This effectively surrounds the wire with layer of Cd that is of equal thickness."
+        },
+        {
+          "id": 4,
+          "label": "0.1mm",
+          "hint": "Does this seem reasonable? This would mean the Cd sheath would be as thin as a human hair. Do you think you could insert a wire into that without breaking it?"
+        }
+      ],
+      "correct": 3
+    },
+    "6": {
+      "prompt": "Pick slat material",
+      "options": [
+        {
+          "id": 1,
+          "label": "Aluminium (Al)",
+          "hint": "Correct! This is an excellent choice. Because the core already has a lot of Al it should not make too much difference"
+        },
+        {
+          "id": 2,
+          "label": "Cadmium (Cd)",
+          "hint": "Whoa! You could also just insert a control rod. Not sure you would get much activation if you used this. Let us try to pick something that is more “invisible” to neutrons."
+        },
+        {
+          "id": 3,
+          "label": "Plastic",
+          "hint": "This could probably work too. But the type of plastic used could create a lot of issues. The water in the core region is between 120 F - 150 F."
+        },
+        {
+          "id": 4,
+          "label": "Zirconium (Zr)",
+          "hint": "This would work, but it would be pretty expensive. Maybe there is a more economic choice?"
+        }
+      ],
+      "correct": 1
+    },
+    "7": {
+      "prompt": "How long should the sample be irradiated for?",
+      "options": [
+        {
+          "id": 1,
+          "label": "30 minutes",
+          "hint": ""
+        },
+        {
+          "id": 2,
+          "label": "1 hour",
+          "hint": "Correct!"
+        },
+        {
+          "id": 3,
+          "label": "2 hours",
+          "hint": ""
+        },
+        {
+          "id": 4,
+          "label": "4 hours",
+          "hint": ""
+        }
+      ],
+      "correct": 2
+    },
+    "8": {
+      "prompt": "How long should the sample be cooled for?",
+      "options": [
+        {
+          "id": 1,
+          "label": "10 days",
+          "hint": ""
+        },
+        {
+          "id": 2,
+          "label": "5 days",
+          "hint": "Correct!"
+        },
+        {
+          "id": 3,
+          "label": "24 hours",
+          "hint": ""
+        },
+        {
+          "id": 4,
+          "label": "12 hours",
+          "hint": ""
+        }
+      ],
+      "correct": 2
+    }
+  },
+  "instructions": {
+    "ExperimentDescription": "In this experiment, you will irradiate two samples, collect irradiation data, and analyze the results. Press 'Continue' to proceed.",
+    "Step1ConfirmationMessage": "Excellent! Now here is your prepared sample, grab the sample and take it to the bridge.",
+    "InsertionBody": "Now lower the sample mounted on the paddle into the middle of the reactor core.",
+    "CoolingBody": "Next we need to cool the sample. Press 'Continue' to show the locations where the sample can be cooled. While keeping the irradiated sample safely in the water, move it to one of the cooling locations marked by the arrows.",
+    "WaitForCoolingBody": "Now the sample needs to be left to cool until it is safe to handle. Press 'Continue' to view the cooling process."
+  }
+}
+</script>
+<script>
+  const get = (id) => document.getElementById(id);
+  const { questions, instructions } = JSON.parse(get('experiment-data').textContent);
+  const quiz = get('quiz');
+  const advance = get('advance');
+  const feedback = get('feedback');
+  const question = (row, title) => ({ type: 'question', row, title });
+
+  // Visible checkpoints from EXP_IronWire steps 10–41. The actions below
+  // are desktop stand-ins for actor events. Chart steps require explicit skips.
+  const stages = [
+    { title: 'Overview', text: instructions.ExperimentDescription, note: 'This walkthrough follows the one sample sequence shown in the captured Unreal script. Physical interactions are represented by buttons.' },
+    question(1, 'Choose activation material'),
+    question(2, 'Choose wire thickness'),
+    question(3, 'Choose sample length'),
+    question(4, 'Pick cover material'),
+    question(5, 'Pick cover thickness'),
+    question(6, 'Pick slat material'),
+    { title: 'Bring the sample to the bridge', text: instructions.Step1ConfirmationMessage, location: 'Preparation table', action: 'Pick up sample' },
+    { title: 'Bring the sample to the bridge', text: 'Carry the prepared sample to the marked drop-off.', location: 'Carrying sample', action: 'Place sample at bridge', event: 'sample_dropoff_trigger' },
+    { title: 'Insert sample', text: instructions.InsertionBody, location: 'Bridge · sample ready to insert', action: 'Insert virtual sample', event: 'sample_insert_into_core' },
+    { title: 'Sample inserted', text: "Excellent! The sample is now inside the core, and we're ready to irradiate the sample.", location: 'Sample in virtual core' },
+    question(7, 'Choose irradiation time'),
+    { title: 'Wait for irradiation', text: 'The Unreal activity shows an irradiation chart here. Reference data is not included in this walkthrough.', action: 'Continue without chart', event: 'irradiation_graph_complete' },
+    { title: 'Sample cooling', text: instructions.CoolingBody },
+    { title: 'Move sample to a cooling area', text: 'Move the virtual sample to the marked cooling location.', location: 'Sample in virtual core', action: 'Place sample at cooling area', event: 'cooling_overlap_trigger' },
+    question(8, 'Choose cooling time'),
+    { title: 'Sample cooldown', text: instructions.WaitForCoolingBody, location: 'Sample at cooling area' },
+    { title: 'Wait for sample to cool', text: 'The Unreal activity shows a cooling chart here. Reference data is not included in this walkthrough.', action: 'Continue without chart', event: 'cooling_graph_complete' },
+    { title: 'Walkthrough complete', text: 'You reached the end of the captured sequence. You can restart to review the questions and steps.' },
+  ];
+
+  let current = 0;
+  let answered = false;
+  function render(focus = true) {
+    const stage = stages[current];
+    const item = stage.type === 'question' ? questions[stage.row] : null;
+    answered = false;
+    get('title').textContent = stage.title;
+    get('progress').textContent = 'Screen ' + (current + 1) + ' of ' + stages.length;
+    get('description').textContent = [stage.text, stage.note].filter(Boolean).join(' ');
+    get('description').hidden = !get('description').textContent;
+    get('location').textContent = stage.location ? 'Sample location: ' + stage.location : '';
+    feedback.textContent = '';
+    quiz.hidden = !item;
+    get('choices').disabled = false;
+    get('check').hidden = false;
+    get('options').replaceChildren();
+    get('prompt').textContent = item?.prompt ?? '';
+    if (item) {
+      for (const option of item.options) {
+        const label = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'answer';
+        radio.value = option.id;
+        radio.required = true;
+        label.append(radio, option.label);
+        get('options').append(label);
+      }
+    }
+    advance.hidden = Boolean(item) || current === stages.length - 1;
+    advance.textContent = stage.action ?? 'Continue';
+    get('restart').hidden = current === 0;
+    if (focus) get('title').focus();
+  }
+
+  quiz.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const item = questions[stages[current].row];
+    if (!item || answered) return;
+    const choice = Number(new FormData(quiz).get('answer'));
+    const option = item.options.find((candidate) => candidate.id === choice);
+    if (!option) return;
+    answered = choice === item.correct;
+    feedback.textContent = answered ? (option.hint || 'Correct!') :
+      ('Try again.' + (option.hint ? ' ' + option.hint : ' Choose another answer.'));
+    if (answered) {
+      advance.hidden = false;
+      feedback.focus();
+      get('choices').disabled = true;
+      get('check').hidden = true;
+    }
+  });
+  advance.addEventListener('click', () => {
+    if (current >= stages.length - 1 || (stages[current].type === 'question' && !answered)) return;
+    current++;
+    render();
+  });
+  get('restart').addEventListener('click', () => {
+    current = 0;
+    render();
+  });
+  render(false);
+</script>
+</body>
+</html>

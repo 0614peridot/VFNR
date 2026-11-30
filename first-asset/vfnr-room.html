@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFNR · Iron Wire experiment</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:white;font:16px/1.5 system-ui}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:12px;left:14px;max-width:620px;background:#071726d9;padding:8px 12px;border-radius:5px;pointer-events:none;white-space:pre-line}
+#enter{position:fixed;inset:0;display:grid;place-items:center;background:#061322b0}
+[hidden]{display:none !important}
+#enter>div,#quiz>div{box-sizing:border-box;padding:24px;background:#102537;border:1px solid #789;width:min(740px,95vw);max-width:740px;max-height:85vh;overflow:auto;margin:16px}
+button{font:inherit;padding:9px 15px;color:white;background:#234c6c;border:1px solid #90b5d0;border-radius:4px;cursor:pointer}
+button:disabled{opacity:.5}
+h1{font-size:24px;margin:0 0 12px}
+h2{font-size:21px}
+#quiz{position:fixed;inset:0;display:grid;place-items:center;background:#06132299}
+#answers{display:grid;gap:8px}
+#feedback{padding:8px 0}
+#dot{position:fixed;top:50%;left:50%;width:4px;height:4px;background:white;border-radius:50%;pointer-events:none}
+small{display:block;margin:10px 0;color:#d0dfeb}
+#next{margin-top:10px}
+#vr{position:fixed;bottom:10px;left:10px}
+</style>
+</head>
+<body>
+<div id="hud" role="status">Loading the exported VFNR environment…</div>
+<div id="dot"></div>
+<div id="enter"><div>
+<h1>Virtual Ford Nuclear Reactor</h1>
+<p id="load">Loading the original environment…</p>
+<button id="play" disabled>Enter scene</button>
+<small>WASD: move · Mouse: look · Shift: faster · Esc: release mouse<br>
+E / Space: interact or show current question<br>
+1: sample table · 2: bridge · 3: core view from bridge · 4: cooling area<br>
+Aim at a door and press E to open / close · 0: reset position</small>
+<p id="task">Enter the scene and press E to begin.</p><button id="reset">Reset experiment</button><small>Desktop prototype using original room, meshes, questions and activity calculations. Desktop placement and chart panels are adapted; VR is currently environment preview only. Live reactor power controls are not included.</small>
+</div></div>
+<div id="quiz" hidden><div>
+<h2 id="question"></h2><div id="answers"></div>
+<canvas id="chart" width="660" height="310" hidden style="width:100%;height:auto"></canvas><p id="feedback" role="status"></p><button id="export" hidden>Download activity CSV</button><button id="next" hidden>Continue</button>
+<button id="close">Return to scene</button>
+</div></div>
+<div id="vr"></div>
+<script type="module" src="./src/vfnr-room.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+name: Deploy prototype-first-asset to Pages
+
+on:
+  push:
+    branches: [prototype-first-asset]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            first-asset/package-lock.json
+      - name: Build the existing root prototype
+        run: |
+          npm ci
+          npm run build -- --base=/VFNR/
+      - name: Build the first asset prototype
+        working-directory: first-asset
+        run: |
+          npm ci
+          npm run build
+      - name: Assemble the combined Pages artifact
+        run: |
+          mkdir pages-artifact
+          cp -R dist/. pages-artifact/
+          mkdir pages-artifact/first-asset
+          cp -R first-asset/dist/. pages-artifact/first-asset/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-artifact
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
