@@ -52,3 +52,27 @@ export function teleportHeadTo(pose: PlayerPose, target: Vec3, headWorld: Vec3):
   const r = rotateY({ x: headLocal.x, y: 0, z: headLocal.z }, pose.yaw);
   return { yaw: pose.yaw, position: { x: target.x - r.x, y: target.y, z: target.z - r.z } };
 }
+
+/** Teleport and optionally rotate so the headset faces a world-space point on arrival. */
+export function teleportAndFace(
+  pose: PlayerPose,
+  target: Vec3,
+  headWorld: Vec3,
+  headForward: Vec3,
+  lookAt?: Vec3,
+): PlayerPose {
+  if (!lookAt) return teleportHeadTo(pose, target, headWorld);
+
+  const desired = { x: lookAt.x - target.x, y: 0, z: lookAt.z - target.z };
+  const desiredLength = Math.hypot(desired.x, desired.z);
+  const localForward = rotateY({ x: headForward.x, y: 0, z: headForward.z }, -pose.yaw);
+  const localLength = Math.hypot(localForward.x, localForward.z);
+  if (!desiredLength || !localLength) return teleportHeadTo(pose, target, headWorld);
+
+  const desiredYaw = Math.atan2(-desired.x / desiredLength, -desired.z / desiredLength);
+  const headsetYaw = Math.atan2(-localForward.x / localLength, -localForward.z / localLength);
+  const yaw = desiredYaw - headsetYaw;
+  const headLocal = worldToPlayspace(pose, headWorld);
+  const r = rotateY({ x: headLocal.x, y: 0, z: headLocal.z }, yaw);
+  return { yaw, position: { x: target.x - r.x, y: target.y, z: target.z - r.z } };
+}

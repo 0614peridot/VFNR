@@ -7,7 +7,7 @@ import { WristMenu } from '../hand-input/src/features/wrist-menu.ts';
 import { WristMenuPanel } from '../hand-input/src/features/wrist-menu-panel.ts';
 import { anchorFromHead, shouldReanchor } from '../hand-input/src/locomotion/joystick-anchor.ts';
 import { locomotionConfig } from '../hand-input/src/locomotion/locomotion-config.ts';
-import { moveBy, snapTurn, teleportHeadTo } from '../hand-input/src/locomotion/player-pose.ts';
+import { moveBy, snapTurn, teleportAndFace } from '../hand-input/src/locomotion/player-pose.ts';
 import { VirtualJoystick } from '../hand-input/src/locomotion/virtual-joystick.ts';
 import { HandGhost } from '../hand-input/src/visuals/hand-ghost.ts';
 import { JoystickView } from '../hand-input/src/demo/joystick-view.ts';
@@ -97,9 +97,10 @@ export function createXRHandControls({ renderer, scene, camera, meshes, getSpots
     if (baseRefSpace) renderer.xr.setReferenceSpace(offsetSpaceFor(baseRefSpace, pose));
   }
 
-  function teleportTo(target, spot = null) {
+  // lookAt (optional): turn the user toward this point on arrival, like the desktop 1–4 keys do.
+  function teleportTo(target, spot = null, lookAt = undefined) {
     if (!head) return;
-    applyPose(teleportHeadTo(pose, target, head.position));
+    applyPose(teleportAndFace(pose, target, head.position, head.forward, lookAt));
     menuPanel.setCurrentSpot(spot);
     onStatus?.(spot ? `Teleported to ${spot}.` : 'Teleported.');
   }
@@ -133,7 +134,7 @@ export function createXRHandControls({ renderer, scene, camera, meshes, getSpots
     onAnchor: wrist => { menuWrist = wrist; },
   });
   const menuPanel = new WristMenuPanel({
-    onTeleportSpot: spot => teleportTo(getSpots()[spot], spot),
+    onTeleportSpot: spot => { const s = getSpots()[spot]; teleportTo(s, spot, s.lookAt); },
     onSettings: () => onStatus?.('Settings are not available in this prototype.'),
     onExitLab: () => renderer.xr.getSession()?.end(),
   });

@@ -44,11 +44,12 @@ let handController=null, walker=null, doors=null;
 const graphRows=[];
 const xrHands=createXRHandControls({
   renderer,scene,camera,meshes,
+  // Same places and look targets as the desktop keys 1–4 (see teleport()). Core = bridge position, facing the core.
   getSpots:()=>({
-    lobby:{x:start.x,y:start.y-1.65,z:start.z},
-    bridge:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7},
-    core:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7},
-    cooling:{x:coolingPoint.x,y:bridgePoint.y,z:coolingPoint.z-.8},
+    lobby:{x:start.x,y:start.y-1.65,z:start.z,lookAt:samplePoint.clone().add(new THREE.Vector3(0,.6,0))},
+    bridge:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7,lookAt:bridgePoint},
+    core:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7,lookAt:corePoint},
+    cooling:{x:coolingPoint.x,y:bridgePoint.y,z:coolingPoint.z-.8,lookAt:coolingPoint},
   }),
   isSuppressed:()=>opened,
   onStatus:text=>{notice=text;},
@@ -312,7 +313,7 @@ renderer.setAnimationLoop((now,frame)=>{
       paddle.position.copy(camera.position).addScaledVector(direction,1.2);paddle.position.y-=.75;
     }
     $('hud').textContent=renderer.xr.isPresenting?'Headset environment preview — complete activity is currently available on desktop':
-      (doors?.aimed(camera)?'E: open / close door':message());
+      (doors?.aimed(camera)?'E: open / close door':message())+'\nWASD: move · Mouse: look · E/Space: interact · 1: table · 2: bridge · 3: core · 4: cooling · Esc: menu';
     $('task').textContent=notice||message();
   }
   renderer.render(scene,camera);
