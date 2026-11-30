@@ -20,6 +20,25 @@ export interface JoystickAnchor {
   forward: Vec3;
 }
 
+/** Panel normal, yawed 45° inward from the view plane so the lower-left control faces the user. */
+export function joystickPanelNormal(anchor: JoystickAnchor): Vec3 {
+  return normalize({
+    x: -anchor.forward.x + anchor.right.x,
+    y: 0,
+    z: -anchor.forward.z + anchor.right.z,
+  });
+}
+
+/** Local horizontal axis of the yawed controller panel. */
+export function joystickPanelRight(anchor: JoystickAnchor): Vec3 {
+  return normalize(cross(UP, joystickPanelNormal(anchor)));
+}
+
+/** Local vertical axis remains world-up so moving the handle feels natural. */
+export function joystickPanelUp(_anchor: JoystickAnchor): Vec3 {
+  return UP;
+}
+
 export function anchorFromHead(head: Vec3, headForward: Vec3): JoystickAnchor {
   const forward = normalize({ x: headForward.x, y: 0, z: headForward.z });
   const right = normalize(cross(forward, UP));

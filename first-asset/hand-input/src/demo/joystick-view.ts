@@ -3,7 +3,7 @@
  * The panel lives in the vertical plane facing the viewer; joystick input uses the same axes.
  */
 import * as THREE from 'three';
-import type { JoystickAnchor } from '../locomotion/joystick-anchor';
+import { joystickPanelNormal, joystickPanelRight, joystickPanelUp, type JoystickAnchor } from '../locomotion/joystick-anchor';
 import { locomotionConfig } from '../locomotion/locomotion-config';
 import type { JoystickDirection, JoystickState } from '../locomotion/virtual-joystick';
 import { color } from '../../../design-system/build/tokens';
@@ -42,6 +42,7 @@ export class JoystickView {
   private readonly handleBody: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
   private readonly handleCap: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   private readonly arrows = {} as Record<ArrowDirection, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>;
+  private readonly selectedArrows = {} as Record<ArrowDirection, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>;
 
   constructor() {
     const background = texturePlane('controller-bg.svg', CONTROLLER_SIZE, CONTROLLER_SIZE);
@@ -110,9 +111,12 @@ export class JoystickView {
     if (!anchor) return;
 
     this.frame.position.set(anchor.center.x, anchor.center.y, anchor.center.z);
-    const right = new THREE.Vector3(anchor.right.x, anchor.right.y, anchor.right.z);
-    const up = new THREE.Vector3(0, 1, 0);
-    const towardViewer = new THREE.Vector3(-anchor.forward.x, 0, -anchor.forward.z);
+    const panelRight = joystickPanelRight(anchor);
+    const right = new THREE.Vector3(panelRight.x, panelRight.y, panelRight.z);
+    const panelUp = joystickPanelUp(anchor);
+    const up = new THREE.Vector3(panelUp.x, panelUp.y, panelUp.z);
+    const panelNormal = joystickPanelNormal(anchor);
+    const towardViewer = new THREE.Vector3(panelNormal.x, panelNormal.y, panelNormal.z);
     this.frame.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, towardViewer));
 
     const active = state.phase === 'active';
@@ -121,14 +125,18 @@ export class JoystickView {
       state.move.y * locomotionConfig.joystick.maxDisplacement,
       LAYER_Z,
     );
-    this.handleBody.material.color.set(active ? color.bg.accent.hex : color.bg.strong.hex);
-    this.handleCap.material.color.set(active ? color.bg.accentHover.hex : color.bg.emphasis.hex);
-    this.handle.scale.setScalar(active ? 1.12 : state.phase === 'hover' ? 1.08 : 1);
+    const handleSelected = active || state.hand !== null;
+    this.handleBody.material.color.set(handleSelected ? color.bg.highlight.hex : color.bg.strong.hex);
+    this.handleCap.material.color.set(handleSelected ? color.bg.highlight.hex : color.bg.emphasis.hex);
+    this.handle.scale.setScalar(handleSelected ? 1.25 : 1);
 
     for (const direction of ['up', 'right', 'down', 'left'] as const) {
       const highlighted = state.phase === 'highlight' && state.direction === direction;
+      const selected = state.direction === direction && (active || highlighted);
       this.arrows[direction].material.opacity = highlighted ? 1 : active ? 0.55 : 1;
       this.arrows[direction].scale.setScalar(highlighted ? 1.035 : 1);
+      this.selectedArrows[direction].visible = selected;
+      this.selectedArrows[direction].scale.setScalar(highlighted ? 1.035 : 1);
     }
   }
 
@@ -139,6 +147,12 @@ export class JoystickView {
     arrow.rotation.z = rotation;
     arrow.renderOrder = 21;
     this.arrows[direction] = arrow;
-    this.frame.add(arrow);
+    const selectedArrow = texturePlane('arrow-highlight.svg', ARROW_WIDTH, ARROW_HEIGHT);
+    selectedArrow.position.set(x, y, LAYER_Z * 2);
+    selectedArrow.rotation.z = rotation;
+    selectedArrow.renderOrder = 22;
+    selectedArrow.visible = false;
+    this.selectedArrows[direction] = selectedArrow;
+    this.frame.add(arrow, selectedArrow);
   }
 }

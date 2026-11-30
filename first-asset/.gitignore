@@ -3,4 +3,5 @@ dist/
 .DS_Store
 .tools/
 public/models/*.source.glb
+source-assets/*.glb
 .vercel

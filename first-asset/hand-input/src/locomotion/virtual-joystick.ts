@@ -13,8 +13,8 @@
  */
 import type { GestureTracker } from '../core/gesture-events';
 import type { GestureEvent, HandFrame, Handedness, Vec3 } from '../core/types';
-import { distance, dot, sub, UP } from '../core/vec';
-import type { JoystickAnchor } from './joystick-anchor';
+import { distance, dot, sub } from '../core/vec';
+import { joystickPanelRight, joystickPanelUp, type JoystickAnchor } from './joystick-anchor';
 import { locomotionConfig } from './locomotion-config';
 
 export type JoystickDirection = 'none' | 'up' | 'right' | 'down' | 'left';
@@ -101,7 +101,7 @@ export class VirtualJoystick {
       const d = sub(p, a.center);
       // The Figma control is a user-facing vertical panel: horizontal drag strafes,
       // vertical drag drives forward/back in the world.
-      const move = toMove(dot(d, a.right) / cfg.maxDisplacement, dot(d, UP) / cfg.maxDisplacement);
+      const move = toMove(dot(d, joystickPanelRight(a)) / cfg.maxDisplacement, dot(d, joystickPanelUp(a)) / cfg.maxDisplacement);
       this.state = { phase: 'active', direction: directionOf(move), hand: this.holder, move, handle: p };
       return this.state;
     }
@@ -129,12 +129,13 @@ export class VirtualJoystick {
   }
 
   private checkArrows(hand: Handedness, tip: Vec3, a: JoystickAnchor, time: number): void {
+    const panelRight = joystickPanelRight(a);
     for (const dir of ['left', 'right'] as const) {
       const sign = dir === 'right' ? 1 : -1;
       const arrow = {
-        x: a.center.x + a.right.x * cfg.arrowOffset * sign,
+        x: a.center.x + panelRight.x * cfg.arrowOffset * sign,
         y: a.center.y,
-        z: a.center.z + a.right.z * cfg.arrowOffset * sign,
+        z: a.center.z + panelRight.z * cfg.arrowOffset * sign,
       };
       const d = distance(tip, arrow);
       if (d > cfg.arrowRadius * 1.5) continue; // far from this arrow

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { config } from '../../src/core/config';
 import { GestureTracker } from '../../src/core/gesture-events';
 import type { HandFrame } from '../../src/core/types';
-import type { JoystickAnchor } from '../../src/locomotion/joystick-anchor';
+import { joystickPanelRight, joystickPanelUp, type JoystickAnchor } from '../../src/locomotion/joystick-anchor';
 import { locomotionConfig } from '../../src/locomotion/locomotion-config';
 import { VirtualJoystick } from '../../src/locomotion/virtual-joystick';
 import { fakeHand } from '../fake-hand';
@@ -33,7 +33,14 @@ describe('VirtualJoystick', () => {
     expect(grabbed.phase).toBe('active');
     expect(js.isEngaged('right')).toBe(true);
 
-    const s = step(placePinchAt(fakeHand({ pinch: true, time: hold + 16 }), off(0, 0, locomotionConfig.joystick.maxDisplacement)));
+    const up = joystickPanelUp(anchor);
+    const distance = locomotionConfig.joystick.maxDisplacement;
+    const draggedUp = {
+      x: anchor.center.x + up.x * distance,
+      y: anchor.center.y + up.y * distance,
+      z: anchor.center.z + up.z * distance,
+    };
+    const s = step(placePinchAt(fakeHand({ pinch: true, time: hold + 16 }), draggedUp));
     expect(s.move.y).toBeCloseTo(1);
     expect(s.direction).toBe('up');
   });
@@ -66,7 +73,12 @@ describe('VirtualJoystick', () => {
 
   it('touching the left arrow turns left once per touch', () => {
     const { step, onTurn } = setup();
-    const arrow = off(-locomotionConfig.joystick.arrowOffset, 0);
+    const panelRight = joystickPanelRight(anchor);
+    const arrow = {
+      x: anchor.center.x - panelRight.x * locomotionConfig.joystick.arrowOffset,
+      y: anchor.center.y,
+      z: anchor.center.z - panelRight.z * locomotionConfig.joystick.arrowOffset,
+    };
     const s = step(placeJointAt(fakeHand({ time: 0 }), 'index-finger-tip', arrow));
     step(placeJointAt(fakeHand({ time: 50 }), 'index-finger-tip', arrow));
     expect(onTurn).toHaveBeenCalledTimes(1);
