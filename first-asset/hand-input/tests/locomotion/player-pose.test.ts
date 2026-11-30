@@ -58,11 +58,11 @@ describe('player pose', () => {
 });
 
 describe('joystick anchor', () => {
-  it('sits lower-left in front of the head, on a horizontal frame', () => {
+  it('sits lower-left in front of the head and high enough to stay in view', () => {
     const a = anchorFromHead({ x: 0, y: 1.6, z: 0 }, { x: 0, y: -0.3, z: -1 });
     close(a.forward, { x: 0, y: 0, z: -1 });
     close(a.right, { x: 1, y: 0, z: 0 });
-    close(a.center, { x: -0.22, y: 1.1, z: -0.4 });
+    close(a.center, { x: -0.22, y: 1.4, z: -0.4 });
   });
 
   it('follows lazily', () => {

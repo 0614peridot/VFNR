@@ -32,7 +32,7 @@ export const locomotionConfig = {
     /** Where the joystick floats, relative to the head (metres). Lower-left, in reach, out of view centre. */
     forward: 0.4,
     right: -0.22,
-    belowHead: 0.5,
+    belowHead: 0.2,
     /** Re-anchor only after the user has moved / turned this much (lazy follow, avoids jitter). */
     followDistance: 0.35,
     followAngle: (35 * Math.PI) / 180,

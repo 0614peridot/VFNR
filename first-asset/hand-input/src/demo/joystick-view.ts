@@ -1,12 +1,12 @@
 /**
- * Figma `controller` + `instructionChip`, rendered as a head-relative world-space panel.
+ * Figma `controller`, rendered as a head-relative world-space panel.
  * The panel lives in the vertical plane facing the viewer; joystick input uses the same axes.
  */
 import * as THREE from 'three';
 import type { JoystickAnchor } from '../locomotion/joystick-anchor';
 import { locomotionConfig } from '../locomotion/locomotion-config';
 import type { JoystickDirection, JoystickState } from '../locomotion/virtual-joystick';
-import { color, radius, space, typography } from '../../../design-system/build/tokens';
+import { color } from '../../../design-system/build/tokens';
 
 const PX = 0.001;
 const CONTROLLER_SIZE = 180 * PX;
@@ -14,21 +14,17 @@ const ARROW_WIDTH = 54.0157 * PX;
 const ARROW_HEIGHT = 109.565 * PX;
 const ARROW_OFFSET = 53 * PX;
 const HANDLE_SIZE = 40 * PX;
-const CHIP_WIDTH = 255 * PX;
-const CHIP_HEIGHT = 49 * PX;
-const CHIP_Y = 124 * PX;
 const LAYER_Z = 0.0005;
 const assetUrl = (name: string) => new URL(`ui/tutorial-control/${name}`, document.baseURI).href;
 
 type ArrowDirection = Exclude<JoystickDirection, 'none'>;
 
-function textureMaterial(name: string, opacity = 1): THREE.MeshBasicMaterial {
+function textureMaterial(name: string): THREE.MeshBasicMaterial {
   const texture = new THREE.TextureLoader().load(assetUrl(name));
   texture.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshBasicMaterial({
     map: texture,
     transparent: true,
-    opacity,
     depthTest: false,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -39,48 +35,13 @@ function texturePlane(name: string, width: number, height: number): THREE.Mesh<T
   return new THREE.Mesh(new THREE.PlaneGeometry(width, height), textureMaterial(name));
 }
 
-function roundedRect(width: number, height: number, cornerRadius: number): THREE.ShapeGeometry {
-  const x = -width / 2;
-  const y = -height / 2;
-  const r = Math.min(cornerRadius, width / 2, height / 2);
-  const shape = new THREE.Shape();
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + width - r, y);
-  shape.quadraticCurveTo(x + width, y, x + width, y + r);
-  shape.lineTo(x + width, y + height - r);
-  shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-  shape.lineTo(x + r, y + height);
-  shape.quadraticCurveTo(x, y + height, x, y + height - r);
-  shape.lineTo(x, y + r);
-  shape.quadraticCurveTo(x, y, x + r, y);
-  return new THREE.ShapeGeometry(shape);
-}
-
-function labelTexture(text: string): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 430;
-  canvas.height = 64;
-  const context = canvas.getContext('2d');
-  if (context) {
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = color.text.primary.hex;
-    context.font = `${typography.label.md.fontWeight} ${typography.label.md.fontSize * 2}px "${typography.label.md.fontFamily}", system-ui, sans-serif`;
-    context.textBaseline = 'middle';
-    context.fillText(text, 2, canvas.height / 2);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 export class JoystickView {
   readonly object = new THREE.Group();
   private readonly frame = new THREE.Group();
   private readonly handle = new THREE.Group();
-  private readonly handleDisc: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+  private readonly handleBody: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
+  private readonly handleCap: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   private readonly arrows = {} as Record<ArrowDirection, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>;
-  private readonly label: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private labelText = '';
 
   constructor() {
     const background = texturePlane('controller-bg.svg', CONTROLLER_SIZE, CONTROLLER_SIZE);
@@ -92,52 +53,54 @@ export class JoystickView {
     this.addArrow('up', Math.PI / 2, 0, ARROW_OFFSET);
     this.addArrow('down', -Math.PI / 2, 0, -ARROW_OFFSET);
 
-    this.handleDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(HANDLE_SIZE / 2, 48),
-      new THREE.MeshBasicMaterial({ color: color.bg.emphasis.hex, transparent: true, opacity: color.bg.emphasis.alpha, depthTest: false, depthWrite: false }),
+    const handleRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(HANDLE_SIZE * 0.58, HANDLE_SIZE * 0.58, 8 * PX, 48),
+      new THREE.MeshBasicMaterial({
+        color: color.bg.sunken.hex,
+        transparent: true,
+        opacity: color.bg.sunken.alpha,
+        depthTest: false,
+        depthWrite: false,
+      }),
     );
+    handleRim.rotation.x = Math.PI / 2;
+    handleRim.position.z = 5 * PX;
+    handleRim.renderOrder = 22;
+
+    this.handleBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(HANDLE_SIZE / 2, HANDLE_SIZE / 2, 12 * PX, 48),
+      new THREE.MeshBasicMaterial({
+        color: color.bg.strong.hex,
+        transparent: true,
+        opacity: color.bg.strong.alpha,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    this.handleBody.rotation.x = Math.PI / 2;
+    this.handleBody.position.z = 10 * PX;
+    this.handleBody.renderOrder = 23;
+
+    this.handleCap = new THREE.Mesh(
+      new THREE.CircleGeometry(HANDLE_SIZE / 2, 48),
+      new THREE.MeshBasicMaterial({
+        color: color.bg.emphasis.hex,
+        transparent: true,
+        opacity: color.bg.emphasis.alpha,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    this.handleCap.position.z = 16.1 * PX;
+    this.handleCap.renderOrder = 24;
+
     const moveIcon = texturePlane('gesture-move.svg', 24 * PX, 24 * PX);
-    moveIcon.position.z = LAYER_Z;
-    this.handle.add(this.handleDisc, moveIcon);
-    this.handle.position.z = LAYER_Z * 3;
-    this.handleDisc.renderOrder = 23;
-    moveIcon.renderOrder = 24;
+    moveIcon.position.z = 17 * PX;
+    moveIcon.renderOrder = 25;
+    this.handle.add(handleRim, this.handleBody, this.handleCap, moveIcon);
+    this.handle.position.z = LAYER_Z;
     this.frame.add(this.handle);
 
-    const chip = new THREE.Group();
-    const chipBackground = new THREE.Mesh(
-      roundedRect(CHIP_WIDTH, CHIP_HEIGHT, radius.lg * PX),
-      new THREE.MeshBasicMaterial({ color: color.bg.accentTranslucent.hex, transparent: true, opacity: color.bg.accentTranslucent.alpha, depthTest: false, depthWrite: false }),
-    );
-    chipBackground.renderOrder = 20;
-
-    const iconBackground = new THREE.Mesh(
-      new THREE.CircleGeometry(14.5 * PX, 32),
-      new THREE.MeshBasicMaterial({ color: color.bg.subtleHover.hex, transparent: true, opacity: color.bg.subtleHover.alpha, depthTest: false, depthWrite: false }),
-    );
-    iconBackground.position.set(-CHIP_WIDTH / 2 + space['20'] * PX + 14.5 * PX, 0, LAYER_Z);
-    iconBackground.renderOrder = 21;
-    const pinchIcon = texturePlane('gesture-pinch.svg', 24 * PX, 24 * PX);
-    pinchIcon.position.copy(iconBackground.position);
-    pinchIcon.position.z = LAYER_Z * 2;
-    pinchIcon.renderOrder = 22;
-
-    this.label = new THREE.Mesh(
-      new THREE.PlaneGeometry(178 * PX, 32 * PX),
-      new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }),
-    );
-    this.label.position.set(30 * PX, 0, LAYER_Z * 2);
-    this.label.renderOrder = 22;
-    chip.add(chipBackground, iconBackground, pinchIcon, this.label);
-    chip.position.set(0, CHIP_Y, LAYER_Z);
-    this.frame.add(chip);
-
-    this.setLabel('Pinch to grab the button');
-    void document.fonts?.load(`500 ${typography.label.md.fontSize}px "${typography.label.md.fontFamily}"`).then(() => {
-      const text = this.labelText;
-      this.labelText = '';
-      this.setLabel(text);
-    });
     this.object.add(this.frame);
     this.object.visible = false;
   }
@@ -156,10 +119,11 @@ export class JoystickView {
     this.handle.position.set(
       state.move.x * locomotionConfig.joystick.maxDisplacement,
       state.move.y * locomotionConfig.joystick.maxDisplacement,
-      LAYER_Z * 3,
+      LAYER_Z,
     );
-    this.handleDisc.material.color.set(active ? color.bg.accentHover.hex : color.bg.emphasis.hex);
-    this.setLabel(active ? 'Move the button to navigate' : 'Pinch to grab the button');
+    this.handleBody.material.color.set(active ? color.bg.accent.hex : color.bg.strong.hex);
+    this.handleCap.material.color.set(active ? color.bg.accentHover.hex : color.bg.emphasis.hex);
+    this.handle.scale.setScalar(active ? 1.12 : state.phase === 'hover' ? 1.08 : 1);
 
     for (const direction of ['up', 'right', 'down', 'left'] as const) {
       const highlighted = state.phase === 'highlight' && state.direction === direction;
@@ -176,13 +140,5 @@ export class JoystickView {
     arrow.renderOrder = 21;
     this.arrows[direction] = arrow;
     this.frame.add(arrow);
-  }
-
-  private setLabel(text: string): void {
-    if (this.labelText === text) return;
-    this.labelText = text;
-    this.label.material.map?.dispose();
-    this.label.material.map = labelTexture(text);
-    this.label.material.needsUpdate = true;
   }
 }
