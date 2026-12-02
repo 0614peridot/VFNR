@@ -1,0 +1,268 @@
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-24);
+  pointer-events: none;
+  font-family: 'Host Grotesk', system-ui, sans-serif;
+}
+
+.tutorial-popup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  width: min(543px, calc(100vw - var(--space-32)));
+  max-height: calc(100dvh - var(--space-32));
+  padding: var(--space-16);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--radius-xl);
+  color: var(--color-text-primary);
+  background: var(--color-bg-panel);
+  pointer-events: auto;
+}
+
+.tutorial-popup--about,
+.tutorial-popup--video {
+  width: min(720px, calc(100vw - var(--space-32)));
+}
+
+.tutorial-popup--about {
+  min-height: 330px;
+  flex-direction: row;
+}
+
+.tutorial-popup--video {
+  position: relative;
+  height: min(458px, calc(100vh - var(--space-32)));
+  padding: 0;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.tutorial-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.tutorial-header h2,
+.tutorial-header p {
+  margin: 0;
+}
+
+.tutorial-header h2 {
+  font: var(--typography-heading-xl);
+  letter-spacing: var(--typography-heading-xl-letter-spacing);
+}
+
+.tutorial-popup--about .tutorial-header h2 {
+  font: var(--typography-heading-lg);
+  letter-spacing: var(--typography-heading-lg-letter-spacing);
+}
+
+.tutorial-header p {
+  color: var(--color-text-secondary);
+  font: var(--typography-body-lg);
+  letter-spacing: var(--typography-body-lg-letter-spacing);
+}
+
+.tutorial-popup--about .tutorial-header p {
+  font: var(--typography-body-md);
+  letter-spacing: var(--typography-body-md-letter-spacing);
+}
+
+.tutorial-popup--welcome .tutorial-header {
+  text-align: center;
+}
+
+.tutorial-about-content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.tutorial-media {
+  display: block;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.tutorial-popup--about > .tutorial-media {
+  width: 387px;
+  max-width: 54%;
+  min-height: 298px;
+}
+
+.tutorial-popup--video > .tutorial-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  filter: grayscale(1);
+}
+
+.tutorial-video-label {
+  position: relative;
+  align-self: center;
+  margin: auto;
+  padding: var(--space-10);
+  color: var(--color-text-primary);
+  background: var(--color-bg-contrast);
+  font: var(--typography-heading-xl);
+}
+
+.tutorial-actions {
+  position: relative;
+  display: flex;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.tutorial-popup--welcome .tutorial-actions {
+  flex-direction: column;
+}
+
+.tutorial-popup--video .tutorial-actions {
+  width: 240px;
+  margin-bottom: var(--space-16);
+}
+
+.tutorial-button {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  height: var(--size-button-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: var(--space-16) var(--space-32) var(--space-16) var(--space-24);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font: var(--typography-label-md);
+  letter-spacing: var(--typography-label-md-letter-spacing);
+  cursor: pointer;
+}
+
+.tutorial-button--primary { background: var(--color-bg-accent); }
+.tutorial-button--primary:hover { background: var(--color-bg-accent-hover); }
+.tutorial-button--secondary { background: var(--color-bg-overlay); }
+.tutorial-button--secondary:hover { outline: 1px solid var(--color-border-hover); }
+.tutorial-button:focus-visible,
+.tutorial-option:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.tutorial-button-icon {
+  display: grid;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle-hover);
+}
+
+.tutorial-button-icon img {
+  width: 80%;
+  height: 80%;
+}
+
+.tutorial-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.tutorial-option {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 52px;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-32) var(--space-16) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-subtle);
+  font: var(--typography-body-md);
+  letter-spacing: var(--typography-body-md-letter-spacing);
+  cursor: pointer;
+}
+
+.tutorial-option:hover { outline: 1px solid var(--color-border-hover); }
+.tutorial-option.is-selected { color: var(--color-text-inverse); background: var(--color-bg-inverse); }
+.tutorial-option.is-correct {
+  color: var(--color-text-inverse);
+  background: var(--color-bg-accent-subtle);
+  outline: 2px solid var(--color-border-accent-subtle);
+}
+.tutorial-option.is-wrong {
+  color: var(--color-text-inverse);
+  background: var(--color-bg-danger-subtle);
+  outline: 2px solid var(--color-border-danger-subtle);
+}
+.tutorial-option:disabled { opacity: 1; cursor: default; }
+
+.tutorial-check {
+  box-sizing: border-box;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  flex: 0 0 auto;
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+}
+
+.tutorial-check:has(img) { border: 0; }
+.tutorial-check img { display: block; width: 100%; height: 100%; }
+
+.tutorial-options small {
+  color: var(--color-text-tertiary);
+  font: var(--typography-body-sm);
+  letter-spacing: var(--typography-body-sm-letter-spacing);
+}
+
+.tutorial-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  font: var(--typography-body-sm);
+}
+
+.tutorial-hint-tag {
+  padding: 2px var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-danger);
+  font: var(--typography-caption);
+}
+
+.tutorial-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .tutorial-popup--about { flex-direction: column; }
+  .tutorial-popup--about > .tutorial-media { width: 100%; max-width: none; min-height: 180px; }
+}

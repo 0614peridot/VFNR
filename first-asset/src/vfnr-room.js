@@ -6,6 +6,7 @@ import { VRButton } from 'three/addons/webxr/VRButton.js';
 import data from './iron-wire-data.json';
 import { HALF_LIVES, simulationHours, activityLevels, nextStage } from './iron-wire-simulation.js';
 import { createXRHandControls } from './xr-hand-controls.js';
+import { TutorialExperience } from './tutorial/tutorial-experience.ts';
 import '../design-system/build/tokens.css';
 
 const $ = id => document.getElementById(id);
@@ -42,6 +43,12 @@ const corePoint=new THREE.Vector3(5.49371,2.10146,24.36051);
 const pathNodes=[], coolingNodes=[];
 let handController=null, walker=null, doors=null;
 const graphRows=[];
+const tutorial=new TutorialExperience({
+  scene,
+  desktopParent:document.body,
+  onFinish:()=>{if(!renderer.xr.isPresenting)$('enter').hidden=false;},
+});
+$('enter').hidden=true;
 const xrHands=createXRHandControls({
   renderer,scene,camera,meshes,
   // Same places and look targets as the desktop keys 1–4 (see teleport()). Core = bridge position, facing the core.
@@ -51,8 +58,9 @@ const xrHands=createXRHandControls({
     core:{x:bridgePoint.x-.65,y:bridgePoint.y,z:bridgePoint.z-.7,lookAt:corePoint},
     cooling:{x:coolingPoint.x,y:bridgePoint.y,z:coolingPoint.z-.8,lookAt:coolingPoint},
   }),
-  isSuppressed:()=>opened,
+  isSuppressed:()=>opened||tutorial.isActive(),
   onStatus:text=>{notice=text;},
+  tutorial,
 });
 function currentPosition(){return renderer.xr.isPresenting ? renderer.xr.getCamera().getWorldPosition(new THREE.Vector3()) : camera.position.clone();}
 function place(position, lookAt) {
@@ -208,7 +216,7 @@ $('reset').addEventListener('click',()=>{
   if(paddle){putAt(samplePoint);updateVisibility();}
   $('quiz').hidden=true;teleport('1');$('enter').hidden=false;
 });
-$('play').addEventListener('click',()=>{if(loaded)controls.lock();});
+$('play').addEventListener('click',()=>{if(loaded&&!tutorial.isActive())controls.lock();});
 controls.addEventListener('lock',()=>{$('enter').hidden=true;});
 controls.addEventListener('unlock',()=>{keys.clear();if(!opened&&!renderer.xr.isPresenting)$('enter').hidden=false;});
 window.addEventListener('blur',()=>keys.clear());
@@ -233,10 +241,14 @@ addEventListener('resize',()=>{
 });
 renderer.xr.addEventListener('sessionstart',()=>{
   xrStart=camera.position.clone();controls.unlock();$('enter').hidden=true;$('quiz').hidden=true;
+  tutorial.setXRMode(true);
   rig.position.set(0,0,0);rig.rotation.set(0,0,0);camera.position.set(0,0,0);camera.quaternion.identity();
   xrHands.start({x:xrStart.x,y:xrStart.y-1.65,z:xrStart.z});
 });
-renderer.xr.addEventListener('sessionend',()=>{xrHands.stop();if(xrStart)place(xrStart,samplePoint);$('enter').hidden=false;});
+renderer.xr.addEventListener('sessionend',()=>{
+  xrHands.stop();tutorial.setXRMode(false);if(xrStart)place(xrStart,samplePoint);
+  $('enter').hidden=tutorial.isActive();
+});
 
 const loader=new GLTFLoader();
 loader.load(new URL('./models/vfnr-room.glb',document.baseURI).href,gltf=>{
@@ -283,7 +295,7 @@ loader.load(new URL('./models/vfnr-room.glb',document.baseURI).href,gltf=>{
     $('load').textContent='Room and original paddle loaded. Enter scene, then press E to begin the Iron Wire activity.';
   },undefined,error=>{console.error(error);$('load').textContent='Paddle load failed. Copy public/models/sample-paddle.glb from the update, then refresh.';});
   $('load').textContent='Environment loaded. Loading original paddle…';
-  document.querySelector('#vr').append(VRButton.createButton(renderer,{optionalFeatures:['hand-tracking']}));
+  document.querySelector('#vr').append(VRButton.createButton(renderer,{requiredFeatures:['hand-tracking']}));
 },progress=>{
   if(progress.total)$('load').textContent='Loading environment: '+Math.round(progress.loaded/progress.total*100)+'%';
 },error=>{
@@ -303,7 +315,7 @@ function move(delta) {
 let last=performance.now();
 renderer.setAnimationLoop((now,frame)=>{
   const elapsed=Math.max(0,(now-last)/1000),delta=Math.min(elapsed,.04);last=now;
-  if(loaded&&!opened&&!renderer.xr.isPresenting&&controls.isLocked)move(delta);
+  if(loaded&&!opened&&!tutorial.isActive()&&!renderer.xr.isPresenting&&controls.isLocked)move(delta);
   if(renderer.xr.isPresenting)xrHands.update(now,frame);
   doors?.update(delta);
   graphTick(elapsed);

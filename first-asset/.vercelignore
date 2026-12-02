@@ -2,3 +2,4 @@ node_modules/
 dist/
 .tools/
 public/models/*.source.glb
+source-assets/

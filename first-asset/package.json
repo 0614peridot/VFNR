@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "design-system:build": "node design-system/scripts/build-tokens.mjs"
   },
@@ -16,6 +17,9 @@
     "three": "0.186.1"
   },
   "devDependencies": {
+    "@types/three": "0.186.0",
+    "@types/webxr": "0.5.24",
+    "typescript": "7.0.2",
     "vite": "7.3.8"
   }
 }

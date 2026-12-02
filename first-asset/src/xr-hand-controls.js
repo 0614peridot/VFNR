@@ -16,7 +16,7 @@ import { WristMenuView } from '../hand-input/src/demo/wrist-menu-view.ts';
 const v3 = point => new THREE.Vector3(point.x, point.y, point.z);
 const point = vector => ({ x: vector.x, y: vector.y, z: vector.z });
 
-export function createXRHandControls({ renderer, scene, camera, meshes, getSpots, isSuppressed, onStatus }) {
+export function createXRHandControls({ renderer, scene, camera, meshes, getSpots, isSuppressed, onStatus, tutorial }) {
   const ghosts = { left: new HandGhost(), right: new HandGhost() };
   const joystickView = new JoystickView();
   const menuView = new WristMenuView([
@@ -176,6 +176,18 @@ export function createXRHandControls({ renderer, scene, camera, meshes, getSpots
     }
 
     head = readHeadPose(frame, refSpace);
+    if (head && tutorial?.isActive()) {
+      joystickView.object.visible = menuView.object.visible = false;
+      aimLine.visible = marker.visible = false;
+      tutorial.updateXR({
+        head,
+        fingertip: hands.right?.joints['index-finger-tip'] ?? hands.left?.joints['index-finger-tip'] ?? null,
+        time,
+      });
+      teleport.setEnabled(false);
+      lastTime = time;
+      return;
+    }
     if (head) {
       // Keep the panel locked to the viewer instead of waiting for a large head turn.
       // VirtualJoystick ignores anchor changes while the handle is held.
